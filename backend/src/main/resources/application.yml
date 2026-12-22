@@ -1,0 +1,41 @@
+spring:
+  application:
+    name: fasorelais-api
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/fasorelais_db}
+    username: ${DB_USER:fasorelais_user}
+    password: ${DB_PASSWORD:change_me_local}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: 8080
+
+app:
+  storage:
+    pdf-dir: ${PDF_DIR:./uploads/pdf}
+  security:
+    jwt:
+      secret: ${JWT_SECRET:change_me_local_secret_at_least_32_chars_long}
+      expiration-ms: 86400000
+  admin:
+    email: ${ADMIN_EMAIL:admin@fasorelais.bf}
+    password: ${ADMIN_PASSWORD:Admin123!}

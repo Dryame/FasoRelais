@@ -1,0 +1,21 @@
+# Backend
+backend/target/
+backend/uploads/
+*.log
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/.env
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# OS / Secrets
+.DS_Store
+.env
+application-local.yml
+uploads/
