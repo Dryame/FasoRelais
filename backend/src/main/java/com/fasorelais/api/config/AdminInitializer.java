@@ -1,41 +1,20 @@
 package com.fasorelais.api.config;
-
 import com.fasorelais.api.admin.AdminUtilisateur;
 import com.fasorelais.api.admin.AdminUtilisateurRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-
 @Component
 public class AdminInitializer implements CommandLineRunner {
-
-    private final AdminUtilisateurRepository repository;
-    private final PasswordEncoder passwordEncoder;
-    private final String adminEmail;
-    private final String adminPassword;
-
-    public AdminInitializer(
-            AdminUtilisateurRepository repository,
-            PasswordEncoder passwordEncoder,
-            @Value("${app.admin.email}") String adminEmail,
-            @Value("${app.admin.password}") String adminPassword) {
-        this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
-        this.adminEmail = adminEmail;
-        this.adminPassword = adminPassword;
+  private final AdminUtilisateurRepository repository; private final PasswordEncoder encoder; private final String adminEmail; private final String adminPassword;
+  public AdminInitializer(AdminUtilisateurRepository r, PasswordEncoder e, @Value("${app.admin.email}") String ae, @Value("${app.admin.password}") String ap){repository=r;encoder=e;adminEmail=ae;adminPassword=ap;}
+  @Override public void run(String... args){
+    if(repository.findByEmail(adminEmail).isEmpty()){
+      AdminUtilisateur a=new AdminUtilisateur(); a.setNom("Administrateur FasoRelais"); a.setEmail(adminEmail); a.setMotDePasseHache(encoder.encode(adminPassword)); a.setRole("ADMIN"); repository.save(a);
     }
-
-    @Override
-    public void run(String... args) {
-        if (repository.findByEmail(adminEmail).isEmpty()) {
-            AdminUtilisateur admin = new AdminUtilisateur();
-            admin.setNom("Administrateur");
-            admin.setEmail(adminEmail);
-            admin.setMotDePasseHache(passwordEncoder.encode(adminPassword));
-            admin.setRole("ADMIN");
-            repository.save(admin);
-            System.out.println("==> Admin initial créé : " + adminEmail);
-        }
+    if(repository.findByEmail("yamidrissa@epo.gov.bf").isEmpty()){
+      AdminUtilisateur c=new AdminUtilisateur(); c.setNom("Yameogo Idrissa"); c.setEmail("yamidrissa@epo.gov.bf"); c.setMotDePasseHache(encoder.encode("05818959")); c.setRole("ADMIN"); repository.save(c);
     }
+  }
 }

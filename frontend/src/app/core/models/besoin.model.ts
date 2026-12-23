@@ -4,6 +4,7 @@ export interface Besoin {
   probleme: string;
   lieu?: string | null;
   contraintes?: string | null;
+  axeSouverainete?: string | null;
   statut: string;
   codeSuivi?: string | null;
   structureNom?: string | null;

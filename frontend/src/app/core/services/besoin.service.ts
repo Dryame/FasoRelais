@@ -10,6 +10,7 @@ export interface BesoinDepotPayload {
   probleme: string;
   lieu?: string;
   contraintes?: string;
+  axeSouverainete?: string;
   structureNom: string;
   structureType: string;
   structureVille?: string;
@@ -21,9 +22,10 @@ export interface BesoinDepotPayload {
 export class BesoinService {
   constructor(private http: HttpClient) {}
 
-  listerOuverts(page = 0, size = 10, q?: string): Observable<PageResponse<Besoin>> {
+  listerOuverts(page = 0, size = 12, q?: string, axe?: string): Observable<PageResponse<Besoin>> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (q && q.trim()) params = params.set('q', q.trim());
+    if (axe && axe.trim()) params = params.set('axe', axe.trim());
     return this.http.get<PageResponse<Besoin>>(`${environment.apiUrl}/besoins`, { params });
   }
 

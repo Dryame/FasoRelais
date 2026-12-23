@@ -59,6 +59,11 @@ public class BesoinService {
         b.setProbleme(req.getProbleme().trim());
         b.setLieu(req.getLieu());
         b.setContraintes(req.getContraintes());
+        b.setAxeSouverainete(
+                req.getAxeSouverainete() != null && !req.getAxeSouverainete().isBlank()
+                        ? req.getAxeSouverainete().trim()
+                        : "Données & Gouvernance locale"
+        );
         b.setStructure(s);
         b.setStatut(BesoinStatut.EN_ATTENTE.name());
         b.setCodeSuivi(generateCodeSuivi());
@@ -67,7 +72,7 @@ public class BesoinService {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<BesoinResponse> listerOuverts(int page, int size, String q) {
+    public PageResponse<BesoinResponse> listerOuverts(int page, int size, String q, String axe) {
         Pageable pageable = PageRequest.of(
                 Math.max(page, 0),
                 Math.min(Math.max(size, 1), 50),
@@ -76,12 +81,21 @@ public class BesoinService {
         Specification<Besoin> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("statut"), BesoinStatut.VERIFIE_OUVERT.name()));
+
             if (q != null && !q.isBlank()) {
                 String like = "%" + q.trim().toLowerCase() + "%";
                 predicates.add(cb.or(
                         cb.like(cb.lower(root.get("titre")), like),
                         cb.like(cb.lower(root.get("probleme")), like),
-                        cb.like(cb.lower(cb.coalesce(root.get("lieu"), "")), like)
+                        cb.like(cb.lower(cb.coalesce(root.get("lieu"), "")), like),
+                        cb.like(cb.lower(cb.coalesce(root.get("axeSouverainete"), "")), like),
+                        cb.like(cb.lower(cb.coalesce(root.get("contraintes"), "")), like)
+                ));
+            }
+            if (axe != null && !axe.isBlank()) {
+                predicates.add(cb.equal(
+                        cb.lower(cb.coalesce(root.get("axeSouverainete"), "")),
+                        axe.trim().toLowerCase()
                 ));
             }
             return cb.and(predicates.toArray(new Predicate[0]));
@@ -155,16 +169,14 @@ public class BesoinService {
 
     private String generateCodeSuivi() {
         for (int attempt = 0; attempt < 10; attempt++) {
-            StringBuilder sb = new StringBuilder("BES-")
-                    .append(Year.now().getValue())
-                    .append("-");
+            StringBuilder sb = new StringBuilder("BES-").append(Year.now().getValue()).append("-");
             for (int i = 0; i < 6; i++) {
                 sb.append(ALPHABET.charAt(random.nextInt(ALPHABET.length())));
             }
             String code = sb.toString();
-            boolean exists = besoinRepository.findAll().stream()
-                    .anyMatch(x -> code.equals(x.getCodeSuivi()));
-            if (!exists) return code;
+            if (besoinRepository.findAll().stream().noneMatch(x -> code.equals(x.getCodeSuivi()))) {
+                return code;
+            }
         }
         throw new ValidationException("Impossible de générer un code de suivi unique.");
     }

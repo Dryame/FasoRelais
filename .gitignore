@@ -19,3 +19,4 @@ frontend/.env
 .env
 application-local.yml
 uploads/
+*:Zone.Identifier

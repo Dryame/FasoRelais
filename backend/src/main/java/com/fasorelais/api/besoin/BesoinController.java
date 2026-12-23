@@ -26,9 +26,10 @@ public class BesoinController {
     @GetMapping
     public PageResponse<BesoinResponse> listerOuverts(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false) String q) {
-        return besoinService.listerOuverts(page, size, q);
+            @RequestParam(defaultValue = "12") int size,
+            @RequestParam(required = false) String q,
+            @RequestParam(required = false) String axe) {
+        return besoinService.listerOuverts(page, size, q, axe);
     }
 
     @GetMapping("/{id}")
