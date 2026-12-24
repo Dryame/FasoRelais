@@ -1,76 +1,121 @@
 # FasoRelais
 
-Plateforme web de publication et de consultation des projets PFE, PFA et de recherche au Burkina Faso, reliant les étudiants aux besoins réels du terrain (PME, communes, coopératives, associations, centres de santé).
-
-**Conception et développement :** Yameogo Idrissa — 05818959 — yamidrissa@epo.gov.bf  
-**Dépôt :** git@github.com:Dryame/FasoRelais.git
+**FasoRelais** est une plateforme web burkinabè qui relie les étudiants aux besoins réels du terrain (PME, communes, coopératives, associations, centres de santé). Elle permet de consulter et publier des projets académiques (PFE, PFA, Recherche) ainsi que des besoins terrain vérifiés, dans une démarche de souveraineté numérique et de protection des données.
 
 ---
 
-## 1. Objectifs
+## Auteur
 
-- Recenser et vérifier les besoins réels des structures locales.
-- Publier les projets académiques (PFE, PFA, Recherche) après validation humaine.
-- Classer les travaux par familles, domaines, spécialités et niveaux de complexité.
-- Promouvoir la souveraineté numérique : hébergement local possible, mobile-first, respect des données personnelles (CIL Burkina Faso).
-
----
-
-## 2. Architecture
-
-- **Backend :** Java 17/21, Spring Boot 3.4, Spring Security (JWT + BCrypt), Spring Data JPA, PostgreSQL 18, Flyway (V1 à V8).
-- **Frontend :** Angular 17 (standalone, lazy loading), Bootstrap 5, Bootstrap Icons, polices Outfit & Inter.
-- **Stockage PDF :** hors répertoire web, validation %PDF-, taille max 10 Mo, nom UUID.
-- **Sécurité :** contrôle des rôles côté Spring Boot, consentement d'affichage des coordonnées, journal de validation.
+- **Conception et développement :** Yameogo Idrissa
+- **Téléphone :** 05818959
+- **E-mail :** yamidrissa@epo.gov.bf
+- **Dépôt GitHub :** git@github.com:Dryame/FasoRelais.git
 
 ---
 
-## 3. Modules principaux
+## Technologies
 
-- **Accueil :** statistiques, accès rapide, projets populaires, domaines clés, besoins terrain.
-- **Catalogue :** filtres par famille, domaine, spécialité, complexité et type ; cartes à image d'arrière-plan.
-- **Besoins du terrain :** classés par axes de souveraineté numérique (gouvernance locale, réseaux ruraux, santé numérique, langues nationales, cloud souverain, cybersécurité, paiement local).
-- **Dépôt :** formulaire guidé en 4 étapes pour les projets (glisser-déposer PDF, compteur 500 caractères) et formulaire dédié pour les besoins terrain.
-- **Comptes & Administration :** inscription/connexion (Étudiant, Structure, Encadrant, Admin), file d'attente de validation, refus motivé, journal de validation.
-- **À propos & Confidentialité :** mission, guide par profil, FAQ détaillée et politique de confidentialité.
+- **Frontend :** Angular 17, Bootstrap 5, Bootstrap Icons
+- **Backend :** Java 17/21, Spring Boot 3.4, Spring Security (JWT + BCrypt), Spring Data JPA, Flyway
+- **Base de données :** PostgreSQL
+- **Stockage PDF :** dossier backend/uploads/pdf/ (10 Mo max)
 
 ---
 
-## 4. Installation locale (WSL / Linux)
+## Exécution selon l’appareil
 
-### Prérequis
-Java 17+, Maven 3.9+, Node.js 18/20/22, PostgreSQL 14+, Git.
+### 1. Sous WSL (Ubuntu) ou Linux — recommandé
 
-### Base de données
-sudo service postgresql start
-sudo -u postgres psql -f docs/sql/00_init_db.sql
+Prérequis : Java 17+, Maven 3.9+, Node.js 18/20/22, PostgreSQL 14+, Git.
 
-### Backend
-cd backend
-mvn spring-boot:run
+    # 1) Démarrer PostgreSQL et créer la base
+    sudo service postgresql start
+    sudo -u postgres psql -f docs/sql/00_init_db.sql
 
-API : http://localhost:8080 (Flyway applique automatiquement les migrations V1 à V8).
+    # 2) Lancer le backend (terminal 1)
+    cd backend
+    mvn spring-boot:run
 
-### Frontend
-cd frontend
-npm install
-npm start -- --host 0.0.0.0
+    # 3) Lancer le frontend (terminal 2)
+    cd frontend
+    npm install
+    npm start -- --host 0.0.0.0
 
-Application : http://localhost:4200
+Ouvrir dans le navigateur : http://localhost:4200
 
 ---
 
-## 5. Comptes par défaut
+### 2. Sous Windows
+
+**Option A (conseillée) : via WSL2 Ubuntu**
+- Installer WSL2 + Ubuntu depuis le Microsoft Store.
+- Suivre les commandes Linux ci-dessus dans le terminal Ubuntu.
+- Ouvrir http://localhost:4200 dans Chrome ou Edge.
+
+**Option B : installation native Windows**
+1. Installer Java 17, Maven, Node.js et PostgreSQL.
+2. Créer la base avec docs/sql/00_init_db.sql via pgAdmin ou psql.
+3. Ouvrir deux terminaux PowerShell dans le dossier du projet :
+
+    cd backend
+    mvn spring-boot:run
+
+    cd frontend
+    npm install
+    npm start
+
+4. Ouvrir http://localhost:4200.
+
+---
+
+### 3. Sous macOS
+
+    brew services start postgresql
+    psql postgres -f docs/sql/00_init_db.sql
+
+    # Terminal 1
+    cd backend && mvn spring-boot:run
+
+    # Terminal 2
+    cd frontend && npm install && npm start -- --host 0.0.0.0
+
+Ouvrir : http://localhost:4200
+
+---
+
+### 4. Depuis un téléphone ou un autre appareil sur le même Wi-Fi
+
+1. Lancer le frontend :
+
+    cd frontend
+    npm start -- --host 0.0.0.0
+
+2. Trouver l’adresse IP locale de l’ordinateur :
+   - Linux/WSL : hostname -I
+   - Windows : ipconfig (Adresse IPv4)
+
+3. Sur l’appareil connecté au même Wi-Fi, ouvrir :
+
+    http://<ADRESSE_IP>:4200
+
+Exemple : http://192.168.1.25:4200
+
+Pour un accès réseau depuis un autre appareil, autoriser l’IP locale dans la configuration CORS du backend (SecurityConfig.java) si nécessaire.
+
+---
+
+## Comptes par défaut
 
 - **Administrateur :** admin@fasorelais.bf / Admin123!
 - **Concepteur :** yamidrissa@epo.gov.bf / 05818959
 
 ---
 
-## 6. Sécurité et conformité
+## Sécurité et confiance
 
-- Mots de passe hachés (BCrypt), aucun secret dans le dépôt.
-- Validation humaine obligatoire avant publication.
-- Coordonnées affichées uniquement avec consentement explicite.
-- Fichiers PDF uniquement, 10 Mo max, stockés dans backend/uploads/pdf/.
+- Validation obligatoire par l’administration avant toute publication.
+- Coordonnées affichées uniquement avec consentement.
+- Mots de passe hachés avec BCrypt, accès admin par JWT.
+- PDF uniquement, 10 Mo maximum.
 - Journalisation des validations dans journal_validation.
+- Conformité aux principes de la CIL Burkina Faso.
