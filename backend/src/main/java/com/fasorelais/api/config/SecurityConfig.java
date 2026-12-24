@@ -1,5 +1,6 @@
 package com.fasorelais.api.config;
 
+import com.fasorelais.api.security.Blake2bPasswordEncoder;
 import com.fasorelais.api.security.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -56,10 +57,11 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        String idForEncode = "argon2";
+        String idForEncode = "blake2b";
         Map<String, PasswordEncoder> encoders = new HashMap<>();
-        encoders.put(idForEncode, Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8());
+        encoders.put(idForEncode, new Blake2bPasswordEncoder(10_000));
         encoders.put("bcrypt", new BCryptPasswordEncoder());
+        encoders.put("argon2", Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8());
 
         DelegatingPasswordEncoder delegating = new DelegatingPasswordEncoder(idForEncode, encoders);
         delegating.setDefaultPasswordEncoderForMatches(new BCryptPasswordEncoder());
@@ -74,7 +76,7 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowedOrigins(List.of("http://localhost:4200"));
+        config.setAllowedOriginPatterns(List.of("http://localhost:*", "http://127.0.0.1:*", "http://192.168.*:*"));
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
         config.setAllowCredentials(true);
