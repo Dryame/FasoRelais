@@ -22,3 +22,11 @@ uploads/
 *:Zone.Identifier
 backend/keys/
 keys/
+
+# Clés cryptographiques - NE JAMAIS COMMITER
+keys/
+backend/keys/
+keys_backup/
+*.b64
+*private*.b64
+*public*.b64
