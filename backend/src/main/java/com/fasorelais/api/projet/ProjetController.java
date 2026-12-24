@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.file.Path;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/projets")
@@ -57,8 +58,13 @@ public class ProjetController {
         Resource resource = new FileSystemResource(path);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "inline; filename=\"projet-" + id + ".pdf\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"projet-" + id + ".pdf\"")
                 .body(resource);
+    }
+
+    @GetMapping("/{id}/verify-signature")
+    public Map<String, Object> verifierSignature(@PathVariable Long id) {
+        boolean valide = projetService.verifierSignaturePdf(id);
+        return Map.of("projetId", id, "signatureEd25519Valide", valide, "algorithme", "Ed25519");
     }
 }

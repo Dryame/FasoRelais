@@ -10,8 +10,6 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.argon2.Argon2PasswordEncoder;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -45,6 +43,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/api/informations/**").permitAll()
                 .requestMatchers("/api/accueil/**").permitAll()
+                .requestMatchers("/api/crypto/public-keys").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/projets/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/besoins/**").permitAll()
@@ -57,14 +56,10 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        String idForEncode = "blake2b";
         Map<String, PasswordEncoder> encoders = new HashMap<>();
-        encoders.put(idForEncode, new Blake2bPasswordEncoder(10_000));
-        encoders.put("bcrypt", new BCryptPasswordEncoder());
-        encoders.put("argon2", Argon2PasswordEncoder.defaultsForSpringSecurity_v5_8());
-
-        DelegatingPasswordEncoder delegating = new DelegatingPasswordEncoder(idForEncode, encoders);
-        delegating.setDefaultPasswordEncoderForMatches(new BCryptPasswordEncoder());
+        encoders.put("blake2b", new Blake2bPasswordEncoder(10_000));
+        DelegatingPasswordEncoder delegating = new DelegatingPasswordEncoder("blake2b", encoders);
+        delegating.setDefaultPasswordEncoderForMatches(new Blake2bPasswordEncoder(10_000));
         return delegating;
     }
 

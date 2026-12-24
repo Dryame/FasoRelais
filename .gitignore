@@ -20,3 +20,5 @@ frontend/.env
 application-local.yml
 uploads/
 *:Zone.Identifier
+backend/keys/
+keys/

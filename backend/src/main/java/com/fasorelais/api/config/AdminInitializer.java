@@ -15,8 +15,7 @@ public class AdminInitializer implements CommandLineRunner {
     private final String adminEmail;
     private final String adminPassword;
 
-    public AdminInitializer(AdminUtilisateurRepository r,
-                            PasswordEncoder e,
+    public AdminInitializer(AdminUtilisateurRepository r, PasswordEncoder e,
                             @Value("${app.admin.email}") String ae,
                             @Value("${app.admin.password}") String ap) {
         this.repository = r;
@@ -35,7 +34,7 @@ public class AdminInitializer implements CommandLineRunner {
             a.setRole("ADMIN");
             repository.save(a);
         } else {
-            migrerVersBlake2b(adminEmail, adminPassword);
+            migrer(adminEmail, adminPassword);
         }
 
         if (repository.findByEmail("yamidrissa@epo.gov.bf").isEmpty()) {
@@ -46,15 +45,15 @@ public class AdminInitializer implements CommandLineRunner {
             c.setRole("ADMIN");
             repository.save(c);
         } else {
-            migrerVersBlake2b("yamidrissa@epo.gov.bf", "05818959");
+            migrer("yamidrissa@epo.gov.bf", "05818959");
         }
     }
 
-    private void migrerVersBlake2b(String email, String motDePasseClair) {
+    private void migrer(String email, String clair) {
         repository.findByEmail(email).ifPresent(user -> {
             String hash = user.getMotDePasseHache();
             if (hash != null && !hash.startsWith("{blake2b}")) {
-                user.setMotDePasseHache(encoder.encode(motDePasseClair));
+                user.setMotDePasseHache(encoder.encode(clair));
                 repository.save(user);
                 System.out.println("==> Mot de passe migré vers BLAKE2b : " + email);
             }

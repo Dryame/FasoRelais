@@ -7,6 +7,7 @@ import com.fasorelais.api.besoin.dto.BesoinResponse;
 import com.fasorelais.api.projet.ProjetRepository;
 import com.fasorelais.api.projet.ProjetStatut;
 import com.fasorelais.api.projet.dto.ProjetResponse;
+import com.fasorelais.api.security.AsymmetricCryptoService;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -19,10 +20,14 @@ public class AccueilService {
 
     private final ProjetRepository projetRepository;
     private final BesoinRepository besoinRepository;
+    private final AsymmetricCryptoService crypto;
 
-    public AccueilService(ProjetRepository projetRepository, BesoinRepository besoinRepository) {
+    public AccueilService(ProjetRepository projetRepository,
+                          BesoinRepository besoinRepository,
+                          AsymmetricCryptoService crypto) {
         this.projetRepository = projetRepository;
         this.besoinRepository = besoinRepository;
+        this.crypto = crypto;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +52,7 @@ public class AccueilService {
                 )
                 .getContent()
                 .stream()
-                .map(b -> BesoinResponse.from(b, false))
+                .map(b -> BesoinResponse.from(b, false, crypto))
                 .toList();
 
         return new AccueilResponse(projetsPublies, besoinsOuverts, derniersProjets, besoinsRecents);
