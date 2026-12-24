@@ -16,7 +16,7 @@
 ## Technologies
 
 - **Frontend :** Angular 17, Bootstrap 5, Bootstrap Icons
-- **Backend :** Java 17/21, Spring Boot 3.4, Spring Security (JWT + BCrypt), Spring Data JPA, Flyway
+- **Backend :** Java 17/21, Spring Boot 3.4, Spring Security (JWT + Argon2id (avec compatibilité BCrypt pour les anciens hashes)), Spring Data JPA, Flyway
 - **Base de données :** PostgreSQL
 - **Stockage PDF :** dossier backend/uploads/pdf/ (10 Mo max)
 
@@ -115,7 +115,7 @@ Pour un accès réseau depuis un autre appareil, autoriser l’IP locale dans la
 
 - Validation obligatoire par l’administration avant toute publication.
 - Coordonnées affichées uniquement avec consentement.
-- Mots de passe hachés avec BCrypt, accès admin par JWT.
+- Mots de passe hachés avec Argon2id (avec compatibilité BCrypt pour les anciens hashes), accès admin par JWT.
 - PDF uniquement, 10 Mo maximum.
 - Journalisation des validations dans journal_validation.
 - Conformité aux principes de la CIL Burkina Faso.
